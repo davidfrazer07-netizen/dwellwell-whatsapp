@@ -1,0 +1,43 @@
+name: WAVE engine
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Plan only, don't send"
+        type: boolean
+        default: false
+
+concurrency:
+  group: wave-engine
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run engine
+        env:
+          WAVE_PASSPHRASE: ${{ secrets.WAVE_PASSPHRASE }}
+          WA_TOKEN: ${{ secrets.WA_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node engine/run.mjs
+      - name: Save activity
+        run: |
+          git config user.name "wave-engine"
+          git config user.email "wave-engine@users.noreply.github.com"
+          git add data/activity.enc.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing to save"; exit 0; fi
+          git commit -m "engine: update activity [skip ci]"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
