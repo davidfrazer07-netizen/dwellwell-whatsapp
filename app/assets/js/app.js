@@ -175,6 +175,8 @@ setInterval(checkVersion, 300000);
 document.addEventListener('visibilitychange', () => { checkVersion(); if (!document.hidden) refreshConfig().catch(() => {}); });
 
 window.addEventListener('hashchange', route);
+// Views don't redraw under an open dialog, so catch up when it closes.
+window.addEventListener('wave:dialog-closed', () => rerender('config'));
 window.addEventListener('beforeunload', (e) => { if (state.sync === 'pending' || state.sync === 'saving') e.preventDefault(); });
 
 export async function boot() {

@@ -126,7 +126,7 @@ export function dialog({ title, body, submit = 'Save', cancel = 'Cancel', danger
       result = r;
       d.close();
     });
-    d.addEventListener('close', () => { d.remove(); resolve(result); });
+    d.addEventListener('close', () => { d.remove(); resolve(result); setTimeout(() => window.dispatchEvent(new Event('wave:dialog-closed')), 0); });
     d.showModal();
     form.querySelector('input:not([type=hidden]), select, textarea')?.focus();
   });

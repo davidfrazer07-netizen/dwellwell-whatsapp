@@ -307,7 +307,8 @@ dialog::backdrop { background: rgba(14,14,14,.5); }
   h1 { font-size: 24px; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .inbox { grid-template-columns: 1fr; }
-  .threads { max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  .threads { max-height: 60vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  .inbox > .empty { display: none; }
   .steps { overflow-x: auto; }
   .steps button { min-width: 120px; }
   .connect .pane { padding: 32px 20px; }
