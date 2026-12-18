@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "wave-events"
-database_id = "PASTE_DATABASE_ID"
+database_id = "2981ca7d-5371-4ad1-96f0-f4c9c0b2f7f2"
 
 # Secrets (not in this file):
 #   npx wrangler secret put VERIFY_TOKEN
