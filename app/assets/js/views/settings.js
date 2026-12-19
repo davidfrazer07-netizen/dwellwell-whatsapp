@@ -61,6 +61,10 @@ export default {
           </ol></details>
           <div class="row"><button class="btn sm" type="button" id="gen">${icon('refresh')}Generate tokens</button></div>
           <label class="field"><span>Worker URL</span><input class="input mono" name="workerUrl" value="${s.workerUrl}" placeholder="https://wave-webhook.<you>.workers.dev"></label>
+          <div class="grid-2">
+            <label class="field"><span>VERIFY_TOKEN</span><input class="input mono" name="verifyToken" type="password" value="${s.verifyToken || ''}" autocomplete="off"><span class="hint">Leave as is, or paste the one already set on the worker</span></label>
+            <label class="field"><span>READ_TOKEN</span><input class="input mono" name="workerToken" type="password" value="${s.workerToken || ''}" autocomplete="off"><span class="hint">Must match the worker’s READ_TOKEN secret</span></label>
+          </div>
           <div id="wh-msg"></div>
         </div>
         <div class="card-foot"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" id="check">Check worker</button></div>
@@ -132,9 +136,17 @@ export default {
     });
     $('#wh').addEventListener('submit', (e) => {
       e.preventDefault();
-      const url = String(new FormData(e.target).get('workerUrl')).trim().replace(/\/+$/, '').replace(/\/webhook$/, '');
+      const f = new FormData(e.target);
+      const url = String(f.get('workerUrl')).trim().replace(/\/+$/, '').replace(/\/webhook$/, '');
       if (url && !/^https:\/\//.test(url)) { toast('The URL starts with https://'); return; }
-      update((c) => { c.settings.workerUrl = url; if (url && !c.settings.workerToken) { c.settings.verifyToken = randomId(16); c.settings.workerToken = randomId(24); } });
+      const vt = String(f.get('verifyToken') || '').trim();
+      const rt = String(f.get('workerToken') || '').trim();
+      update((c) => {
+        c.settings.workerUrl = url;
+        if (vt) c.settings.verifyToken = vt;
+        if (rt) c.settings.workerToken = rt;
+        if (url && !c.settings.workerToken) { c.settings.verifyToken = randomId(16); c.settings.workerToken = randomId(24); }
+      });
       toast('Saved');
     });
     $('#check').addEventListener('click', async () => {
